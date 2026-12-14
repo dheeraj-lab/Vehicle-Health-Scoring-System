@@ -1,0 +1,17 @@
+.dart_tool/
+.idea/
+build/
+android/.gradle/
+ios/Pods/
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+assets/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.ttf
+*.otf
+*.apk
+*.ipa

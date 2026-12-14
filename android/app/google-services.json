@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "905982367751",
+    "project_id": "vhs-telematics",
+    "storage_bucket": "vhs-telematics.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:905982367751:android:4c4c2993a1a33aad05b2a2",
+        "android_client_info": {
+          "package_name": "com.dheeraj.vhstelematics"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCQO_LGK7ylaGR31ChcbEI20dfJscHk8Bw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Health Score (VHS) Mobile App - Interactive Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0A182B;
+      --navy-primary: #0F2540;
+      --teal-secondary: #1C7293;
+      --mint-accent: #38B6A6;
+      --card-bg: #183354;
+      --card-light: #22446E;
+      --text-main: #FFFFFF;
+      --text-muted: #6C8EA4;
+      --text-sub: #B0C4DE;
+      --warning-amber: #F39C12;
+      --danger-crimson: #E63946;
+      --border-color: #1E3D63;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: #050D18;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .phone-container {
+      width: 410px;
+      height: 840px;
+      background-color: var(--bg-dark);
+      border-radius: 40px;
+      border: 8px solid #1A2E46;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 30px rgba(56, 182, 166, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 36px;
+      background-color: var(--navy-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .app-header {
+      height: 56px;
+      background-color: var(--navy-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--text-main);
+    }
+
+    .sim-badge {
+      background: rgba(243, 156, 18, 0.15);
+      color: var(--warning-amber);
+      border: 1px solid rgba(243, 156, 18, 0.5);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--warning-amber);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--warning-amber);
+    }
+
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: none;
+    }
+
+    .screen-content.active {
+      display: block;
+    }
+
+    /* Gauge visualizer */
+    .gauge-wrapper {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      margin: 10px auto;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #1B385D;
+      stroke-width: 16;
+      stroke-dasharray: 471;
+      stroke-dashoffset: 118;
+      stroke-linecap: round;
+    }
+
+    .gauge-val {
+      fill: none;
+      stroke: url(#gauge-gradient);
+      stroke-width: 16;
+      stroke-dasharray: 471;
+      stroke-dashoffset: 160;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s ease, stroke 0.5s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .score-number {
+      font-size: 58px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text-main);
+      text-shadow: 0 0 20px rgba(56, 182, 166, 0.4);
+    }
+
+    .score-total {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .score-rating {
+      margin-top: 6px;
+      padding: 3px 12px;
+      background: rgba(56, 182, 166, 0.15);
+      border: 1px solid rgba(56, 182, 166, 0.4);
+      color: var(--mint-accent);
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .factor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .factor-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .factor-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(28, 114, 147, 0.2);
+      color: var(--teal-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .factor-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .factor-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mint-accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .factor-score {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--mint-accent);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #1B385D;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--mint-accent);
+      width: 90%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      background: var(--card-light);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 52px;
+      background: var(--mint-accent);
+      color: var(--navy-primary);
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(56, 182, 166, 0.3);
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-danger {
+      background: var(--danger-crimson);
+      color: white;
+      box-shadow: 0 6px 16px rgba(230, 57, 70, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      height: 64px;
+      background-color: var(--navy-primary);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .nav-item.active {
+      color: var(--mint-accent);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+
+    /* Grid layout */
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-tile {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .metric-unit {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    /* Fault Alert Banner */
+    .fault-alert {
+      background: rgba(230, 57, 70, 0.15);
+      border: 1px solid var(--danger-crimson);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fault-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--danger-crimson);
+    }
+
+    .fault-desc {
+      font-size: 12px;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-container">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>09:41</span>
+      <span>VHS TELEM ML v1.0</span>
+      <span>100% 🔋</span>
+    </div>
+
+    <!-- App Header -->
+    <div class="app-header">
+      <div class="app-title" id="header-title">VEHICLE HEALTH SCORE</div>
+      <div class="sim-badge" id="header-badge">
+        <div class="sim-dot"></div>
+        <span>SIMULATED OBD</span>
+      </div>
+    </div>
+
+    <!-- Screen 1: Dashboard -->
+    <div class="screen-content active" id="screen-dashboard">
+      <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 180 180">
+          <defs>
+            <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E63946" />
+              <stop offset="50%" stop-color="#F39C12" />
+              <stop offset="100%" stop-color="#38B6A6" />
+            </linearGradient>
+          </defs>
+          <circle class="gauge-bg" cx="90" cy="90" r="75" />
+          <circle class="gauge-val" id="dash-gauge-circle" cx="90" cy="90" r="75" />
+        </svg>
+        <div class="gauge-center">
+          <div class="score-number" id="dash-score-num">92</div>
+          <div class="score-total">/ 100</div>
+          <div class="score-rating" id="dash-score-rating">EXCELLENT</div>
+        </div>
+      </div>
+
+      <div class="card-title">FACTOR ANALYSIS</div>
+
+      <div class="card">
+        <div class="factor-header">
+          <div class="factor-info">
+            <div class="factor-icon">🚘</div>
+            <div>
+              <div class="factor-name">Driving Behaviour</div>
+              <div class="factor-status" id="dash-driving-class">🟢 NORMAL</div>
+            </div>
+          </div>
+          <div class="factor-score" id="dash-driving-score">95</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="dash-driving-fill" style="width: 95%;"></div>
+        </div>
+        <div class="tags">
+          <div class="tag">Accel: 0.2 m/s²</div>
+          <div class="tag">G-Force: 1.02 G</div>
+          <div class="tag">GPS: 48 km/h</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="factor-header">
+          <div class="factor-info">
+            <div class="factor-icon">⚙️</div>
+            <div>
+              <div class="factor-name">Vehicle Condition</div>
+              <div class="factor-status" id="dash-vehicle-class">🟢 NORMAL</div>
+            </div>
+          </div>
+          <div class="factor-score" id="dash-vehicle-score">89</div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="dash-vehicle-fill" style="width: 89%;"></div>
+        </div>
+        <div class="tags">
+          <div class="tag" id="dash-tag-rpm">RPM: 1850</div>
+          <div class="tag" id="dash-tag-temp">Coolant: 88°C</div>
+          <div class="tag">Fuel: 320 kPa</div>
+        </div>
+      </div>
+
+      <button class="btn" onclick="startLiveTrip()">
+        <span>▶ START TRIP TRACKING</span>
+      </button>
+    </div>
+
+    <!-- Screen 2: Live Trip -->
+    <div class="screen-content" id="screen-live">
+      <div class="card" style="background: var(--card-light); margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-around; text-align: center;">
+          <div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">DURATION</div>
+            <div style="font-size: 20px; font-weight: 900;" id="live-timer">00:14</div>
+          </div>
+          <div style="width: 1px; background: var(--border-color);"></div>
+          <div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">DISTANCE</div>
+            <div style="font-size: 20px; font-weight: 900; color: var(--mint-accent);" id="live-dist">0.42 km</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gauge-wrapper" style="width: 180px; height: 180px;">
+        <svg class="gauge-svg" viewBox="0 0 180 180">
+          <circle class="gauge-bg" cx="90" cy="90" r="75" />
+          <circle class="gauge-val" id="live-gauge-circle" cx="90" cy="90" r="75" />
+        </svg>
+        <div class="gauge-center">
+          <div class="score-number" style="font-size: 42px;" id="live-score-num">91</div>
+          <div class="score-total">LIVE VHS</div>
+        </div>
+      </div>
+
+      <div id="fault-alert-banner" class="fault-alert" style="display: none;">
+        <div style="font-size: 20px;">⚠️</div>
+        <div>
+          <div class="fault-title">MECHANICAL DTC DETECTED</div>
+          <div class="fault-desc" id="fault-alert-text">P0300 (Random Cylinder Misfire)</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <div class="card-title" style="margin: 0;">LIVE SENSOR TELEMETRY</div>
+        <button class="btn btn-outline" style="width: auto; height: 26px; font-size: 10px; padding: 0 8px;" onclick="toggleInjectFault()">
+          ⚡ Inject DTC
+        </button>
+      </div>
+
+      <div class="grid-2x2">
+        <div class="metric-tile">
+          <div class="metric-label">ENGINE RPM</div>
+          <span class="metric-val" id="live-rpm">2150</span>
+          <span class="metric-unit">RPM</span>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">COOLANT TEMP</div>
+          <span class="metric-val" style="color: var(--warning-amber);" id="live-temp">89</span>
+          <span class="metric-unit">°C</span>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">G-FORCE</div>
+          <span class="metric-val" style="color: var(--mint-accent);" id="live-gforce">1.08</span>
+          <span class="metric-unit">G</span>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">FUEL PRESS</div>
+          <span class="metric-val" id="live-fuel">322</span>
+          <span class="metric-unit">kPa</span>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" onclick="stopLiveTrip()">
+        <span>⏹ END TRIP & SAVE SCORE</span>
+      </button>
+    </div>
+
+    <!-- Screen 3: History -->
+    <div class="screen-content" id="screen-history">
+      <div class="card" style="background: var(--card-light);">
+        <div style="display: flex; justify-content: space-around; text-align: center;">
+          <div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">TOTAL TRIPS</div>
+            <div style="font-size: 22px; font-weight: 900; color: var(--teal-secondary);">3</div>
+          </div>
+          <div style="width: 1px; background: var(--border-color);"></div>
+          <div>
+            <div style="font-size: 10px; color: var(--text-muted); font-weight: 700;">AVG VHS SCORE</div>
+            <div style="font-size: 22px; font-weight: 900; color: var(--mint-accent);">84</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-title">PAST TRIPS</div>
+
+      <div class="card" style="cursor: pointer;" onclick="openTripDetail('trip1')">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(56, 182, 166, 0.15); border: 2px solid var(--mint-accent); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--mint-accent);">94</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 700; font-size: 13px;">Today • 02:30 PM</div>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">18m 0s • 14.2 km</div>
+            <div class="tags">
+              <span class="tag" style="color: var(--mint-accent);">NORMAL DRIVING</span>
+              <span class="tag" style="color: var(--mint-accent);">NORMAL VEHICLE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="openTripDetail('trip2')">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(243, 156, 18, 0.15); border: 2px solid var(--warning-amber); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--warning-amber);">78</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 700; font-size: 13px;">Yesterday • 06:15 PM</div>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">25m 0s • 22.8 km</div>
+            <div class="tags">
+              <span class="tag" style="color: var(--warning-amber);">AGGRESSIVE DRIVING</span>
+              <span class="tag" style="color: var(--mint-accent);">NORMAL VEHICLE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="cursor: pointer;" onclick="openTripDetail('trip3')">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(230, 57, 70, 0.15); border: 2px solid var(--danger-crimson); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--danger-crimson);">61</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 700; font-size: 13px;">Aug 08, 2026 • 11:00 AM</div>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">20m 0s • 18.5 km</div>
+            <div class="tags">
+              <span class="tag" style="color: var(--mint-accent);">NORMAL DRIVING</span>
+              <span class="tag" style="color: var(--danger-crimson);">NEEDS ATTENTION</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: Trip Detail -->
+    <div class="screen-content" id="screen-detail">
+      <button class="btn btn-outline" style="height: 36px; font-size: 12px; margin-bottom: 12px;" onclick="switchScreen('history')">
+        ← Back to History
+      </button>
+
+      <div class="card" style="background: var(--card-light);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);" id="detail-date">Today • 02:30 PM</div>
+            <div style="font-size: 18px; font-weight: 900; margin-top: 2px;" id="detail-dist">14.2 km Trip</div>
+          </div>
+          <div style="background: rgba(56, 182, 166, 0.2); border: 1.5px solid var(--mint-accent); padding: 8px 14px; border-radius: 12px; text-align: center;">
+            <div style="font-size: 22px; font-weight: 900; color: var(--mint-accent);" id="detail-score">94</div>
+            <div style="font-size: 9px; color: var(--text-sub);">VHS SCORE</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-title">FACTOR ANALYSIS</div>
+      <div class="grid-2x2">
+        <div class="metric-tile">
+          <div class="metric-label">DRIVING SCORE</div>
+          <div style="font-size: 22px; font-weight: 900; color: var(--mint-accent);" id="detail-driving-score">96</div>
+          <div style="font-size: 10px; color: var(--mint-accent); font-weight: 700;" id="detail-driving-class">NORMAL</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">VEHICLE SCORE</div>
+          <div style="font-size: 22px; font-weight: 900; color: var(--mint-accent);" id="detail-vehicle-score">92</div>
+          <div style="font-size: 10px; color: var(--mint-accent); font-weight: 700;" id="detail-vehicle-class">NORMAL</div>
+        </div>
+      </div>
+
+      <div class="card-title">SCORE TIMELINE</div>
+      <div class="card" style="height: 120px; display: flex; align-items: center; justify-content: center;">
+        <svg width="100%" height="90" viewBox="0 0 300 90">
+          <path d="M0,20 Q75,35 150,25 T300,30" fill="none" stroke="#38B6A6" stroke-width="3" />
+          <circle cx="0" cy="20" r="4" fill="#FFF" />
+          <circle cx="75" cy="30" r="4" fill="#FFF" />
+          <circle cx="150" cy="25" r="4" fill="#FFF" />
+          <circle cx="225" cy="22" r="4" fill="#FFF" />
+          <circle cx="300" cy="30" r="4" fill="#FFF" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Screen 5: Settings -->
+    <div class="screen-content" id="screen-settings">
+      <div class="card-title">OBD-II DATA SOURCE MODE</div>
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Simulated Mode</div>
+            <div style="font-size: 11px; color: var(--text-sub);">Hardware-free fake OBD telemetry</div>
+          </div>
+          <input type="radio" name="obd-mode" checked style="accent-color: var(--mint-accent);">
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">Real ELM327 Bluetooth</div>
+            <div style="font-size: 11px; color: var(--text-sub);">Connects to vehicle dongle</div>
+          </div>
+          <input type="radio" name="obd-mode" style="accent-color: var(--mint-accent);">
+        </div>
+      </div>
+
+      <div class="card-title">ON-DEVICE ML MODELS</div>
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 700; font-size: 13px;">Driving Behaviour Classifier</div>
+            <div style="font-size: 11px; color: var(--text-sub);">TFLite Model</div>
+          </div>
+          <span style="font-size: 10px; font-weight: 800; color: var(--mint-accent); background: rgba(56,182,166,0.15); padding: 4px 8px; border-radius: 8px;">READY</span>
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-weight: 700; font-size: 13px;">Vehicle Condition Classifier</div>
+            <div style="font-size: 11px; color: var(--text-sub);">TFLite Model</div>
+          </div>
+          <span style="font-size: 10px; font-weight: 800; color: var(--mint-accent); background: rgba(56,182,166,0.15); padding: 4px 8px; border-radius: 8px;">READY</span>
+        </div>
+      </div>
+
+      <div class="card-title">RESEARCH PROJECT INFO</div>
+      <div class="card">
+        <div style="font-weight: 800; font-size: 14px;">Vehicle Health Score (VHS) App</div>
+        <div style="font-size: 12px; color: var(--text-sub); margin-top: 4px;">M.Tech Research Project Telematics App</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Version 1.0.0 (Build 1)</div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <div class="nav-item active" id="nav-dash" onclick="switchScreen('dashboard')">
+        <div class="nav-icon">📊</div>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" id="nav-live" onclick="switchScreen('live')">
+        <div class="nav-icon">📡</div>
+        <span>Live Trip</span>
+      </div>
+      <div class="nav-item" id="nav-history" onclick="switchScreen('history')">
+        <div class="nav-icon">📜</div>
+        <span>History</span>
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="switchScreen('settings')">
+        <div class="nav-icon">⚙️</div>
+        <span>Settings</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isLiveTripRunning = false;
+    let liveTimerInterval = null;
+    let liveSecs = 0;
+    let hasFaultInjected = false;
+
+    function setGauge(circleId, scoreNumId, score) {
+      const circle = document.getElementById(circleId);
+      const scoreNum = document.getElementById(scoreNumId);
+      score = Math.min(100, Math.max(0, score));
+      // Dash offset: 471 full circle, arc is 270 deg -> 118 offset at 100%, 471 offset at 0%
+      const maxOffset = 471;
+      const minOffset = 118;
+      const offset = maxOffset - ((score / 100) * (maxOffset - minOffset));
+      if (circle) circle.style.strokeDashoffset = offset;
+      if (scoreNum) scoreNum.innerText = Math.round(score);
+    }
+
+    // Init gauges
+    setGauge('dash-gauge-circle', 'dash-score-num', 92);
+    setGauge('live-gauge-circle', 'live-score-num', 91);
+
+    function switchScreen(screenName) {
+      document.querySelectorAll('.screen-content').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      document.getElementById('screen-' + screenName).classList.add('active');
+      const navItem = document.getElementById('nav-' + (screenName === 'dashboard' ? 'dash' : screenName));
+      if (navItem) navItem.classList.add('active');
+
+      const titleMap = {
+        'dashboard': 'VEHICLE HEALTH SCORE',
+        'live': 'LIVE TRIP TRACKING',
+        'history': 'TRIP HISTORY',
+        'detail': 'TRIP DETAILS',
+        'settings': 'SETTINGS'
+      };
+      document.getElementById('header-title').innerText = titleMap[screenName] || 'VHS APP';
+    }
+
+    function startLiveTrip() {
+      isLiveTripRunning = true;
+      liveSecs = 0;
+      switchScreen('live');
+      if (liveTimerInterval) clearInterval(liveTimerInterval);
+      liveTimerInterval = setInterval(updateLiveTick, 1000);
+    }
+
+    function stopLiveTrip() {
+      isLiveTripRunning = false;
+      if (liveTimerInterval) clearInterval(liveTimerInterval);
+      switchScreen('history');
+    }
+
+    function toggleInjectFault() {
+      hasFaultInjected = !hasFaultInjected;
+      const banner = document.getElementById('fault-alert-banner');
+      banner.style.display = hasFaultInjected ? 'flex' : 'none';
+      if (hasFaultInjected) {
+        setGauge('live-gauge-circle', 'live-score-num', 58);
+      } else {
+        setGauge('live-gauge-circle', 'live-score-num', 91);
+      }
+    }
+
+    function updateLiveTick() {
+      liveSecs++;
+      const m = String(Math.floor(liveSecs / 60)).padStart(2, '0');
+      const s = String(liveSecs % 60).padStart(2, '0');
+      document.getElementById('live-timer').innerText = `${m}:${s}`;
+      const dist = (liveSecs * 0.012).toFixed(2);
+      document.getElementById('live-dist').innerText = `${dist} km`;
+
+      // Physics oscillation
+      const rpm = 1200 + Math.floor(Math.sin(liveSecs * 0.4) * 800 + Math.random() * 50);
+      const temp = 88 + Math.floor(Math.sin(liveSecs * 0.1) * 3);
+      const gforce = (1.0 + Math.sin(liveSecs * 0.5) * 0.15).toFixed(2);
+
+      document.getElementById('live-rpm').innerText = rpm;
+      document.getElementById('live-temp').innerText = temp;
+      document.getElementById('live-gforce').innerText = gforce;
+
+      if (!hasFaultInjected) {
+        const score = Math.max(70, Math.min(98, 92 + Math.sin(liveSecs * 0.2) * 5));
+        setGauge('live-gauge-circle', 'live-score-num', score);
+      }
+    }
+
+    function openTripDetail(tripId) {
+      switchScreen('detail');
+    }
+  </script>
+</body>
+</html>
